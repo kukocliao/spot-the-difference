@@ -64,7 +64,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="shared.js"></script>
-<script src="sync.js"></script>
+<script src="sync.js?v=2"></script>
 <script>
 const gateEl = document.getElementById('gate');
 const gameViewEl = document.getElementById('game-view');
@@ -90,19 +90,32 @@ let myScore = 0;
 let myStreak = 0;
 let renderedRoundIndex = 0;
 let hasAnswered = false;
+let answeredRoundOnJoin = 0; // 重進時資料庫記錄的已作答關卡，避免同一關重複計分
 let localTimer = null;
 let currentRound = null;
+let currentStatus = 'idle';
 
 joinBtn.addEventListener('click', join);
 nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 
 function join() {
+    if (joinBtn.disabled) return; // 避免 Enter 與按鈕連按重複加入
     const name = nameInput.value.trim();
     if (!name) return alert('請輸入名字');
     myName = name;
     localStorage.setItem('spot-diff-name', name);
-    myScore = 0; myStreak = 0;
-    writePlayer(myName, { name: myName, score: 0, streak: 0, joinedAt: Date.now(), lastAnsweredRound: 0 });
+    joinBtn.disabled = true;
+    readPlayer(myName).then((me) => {
+        if (me) { myScore = me.score || 0; myStreak = me.streak || 0; answeredRoundOnJoin = me.lastAnsweredRound || 0; }
+        else {
+            myScore = 0; myStreak = 0;
+            writePlayer(myName, { name: myName, score: 0, streak: 0, joinedAt: Date.now(), lastAnsweredRound: 0 });
+        }
+        enterGame();
+    }).catch(() => { joinBtn.disabled = false; alert('加入失敗：請檢查網路，名字也不能含 . # $ [ ] / 這些符號'); });
+}
+
+function enterGame() {
 
     gateEl.classList.add('hidden');
     gameViewEl.classList.remove('hidden');
@@ -126,13 +139,14 @@ function renderLeaderboard(players) {
     }
     leaderboardEl.innerHTML = list.map((p, i) => `
         <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${p.name === myName ? 'border-[#8fa89b] bg-[#8fa89b]/10' : 'border-stone-200 bg-stone-50'}">
-            <span class="font-bold text-stone-700">${i + 1}. ${p.name}${p.streak >= 2 ? ' 🔥' : ''}</span>
+            <span class="font-bold text-stone-700">${i + 1}. ${escapeHtml(p.name)}${p.streak >= 2 ? ' 🔥' : ''}</span>
             <span class="font-mono font-black text-[#7a9a83]">${String(p.score).padStart(4, '0')}</span>
         </div>
     `).join('');
 }
 
 function handleRoomChange(room) {
+    currentStatus = room.status;
     const round = room.round;
     if (!round) {
         phaseBanner.textContent = '等待主控端開始遊戲…';
@@ -141,7 +155,8 @@ function handleRoomChange(room) {
     if (round.index !== renderedRoundIndex) {
         // 新的一關開始，重置本輪狀態
         renderedRoundIndex = round.index;
-        hasAnswered = false;
+        hasAnswered = round.index === answeredRoundOnJoin;
+        answeredRoundOnJoin = 0; // 只套用在重進後看到的第一關，之後照常重置
         currentRound = round;
         roundResultEl.classList.add('hidden');
         cardsContainer.classList.remove('hidden');
@@ -192,7 +207,8 @@ function runLocalCountdown(phaseStartAt, duration, onExpire) {
 }
 
 function onPick(idx) {
-    if (hasAnswered || !currentRound) return;
+    // 記憶／隱藏階段點卡片不算數，只有答題階段（reveal）才能作答
+    if (hasAnswered || !currentRound || currentStatus !== 'reveal') return;
     hasAnswered = true;
     const correct = idx === currentRound.changedIndex;
     const el = cardsContainer.querySelector(`[data-index="${idx}"]`);
