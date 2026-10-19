@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="kcl"><circle cx="250" cy="460" r="150"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="654" rx="170" ry="13" fill="#3A2E2A" opacity="0.13"/>
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M200 600 L170 650 M300 600 L330 650" stroke-width="9"/>
+<ellipse cx="170" cy="615" rx="1" ry="1" stroke="none"/>
+<circle cx="140" cy="340" r="42" fill="#F2C14E"/><circle cx="360" cy="340" r="42" fill="#F2C14E"/>
+<circle cx="250" cy="460" r="150" fill="#E5533D" stroke="none"/>
+<rect x="90" y="555" width="320" height="100" fill="#3A2E2A" opacity="0.09" stroke="none" clip-path="url(#kcl)"/>
+<circle cx="250" cy="460" r="150"/>
+<circle cx="250" cy="460" r="112" fill="#FFFBF1"/>
+<path d="M250 365 V380 M250 540 V555 M155 460 H170 M330 460 H345" stroke-width="6"/>
+<path d="M126 395 C140 355 170 328 205 316" stroke="#FFFBF1" stroke-width="14" opacity="0.8"/>
+<path d="M250 460 L212 428" stroke-width="10"/>
+<path d="M250 460 L250 540" stroke-width="7"/>
+<circle cx="250" cy="460" r="9" fill="#3A2E2A"/><!-- DIFF: minute hand moved from 2 to 6 -->
+  </g>
+</svg>

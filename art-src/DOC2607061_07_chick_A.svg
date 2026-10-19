@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="bodyclip"><rect x="135" y="270" width="230" height="340" rx="90"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="654" rx="135" ry="13" fill="#3A2E2A" opacity="0.13"/>
+
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- tuft -->
+    <ellipse cx="228" cy="262" rx="9" ry="26" transform="rotate(-28 228 262)" fill="#F2C14E"/>
+    <ellipse cx="250" cy="254" rx="9" ry="30" fill="#F2C14E"/>
+    <ellipse cx="272" cy="262" rx="9" ry="26" transform="rotate(28 272 262)" fill="#F2C14E"/>
+    <path d="M200 606 L200 644"/><path d="M300 606 L300 644"/>
+    <ellipse cx="206" cy="646" rx="12" ry="6" fill="#F08A3C"/>
+    <ellipse cx="306" cy="646" rx="12" ry="6" fill="#F08A3C"/>
+    <rect x="135" y="270" width="230" height="340" rx="90" fill="#F2C14E" stroke="none"/>
+    <g clip-path="url(#bodyclip)" stroke="none">
+      <ellipse cx="250" cy="520" rx="95" ry="85" fill="#F3DDA6"/>
+      <rect x="120" y="528" width="260" height="90" fill="#3A2E2A" opacity="0.09"/>
+    </g>
+    <rect x="135" y="270" width="230" height="340" rx="90"/>
+    <path d="M152 382 Q152 287 241 287" stroke="#FFFBF1" stroke-width="7" opacity="0.8"/>
+    <g stroke="none">
+      <ellipse cx="206" cy="345" rx="8.5" ry="9.5" fill="#3A2E2A"/><circle cx="203" cy="341.5" r="2.6" fill="#FFFBF1" opacity="0.9"/>
+      <ellipse cx="294" cy="345" rx="8.5" ry="9.5" fill="#3A2E2A"/><circle cx="291" cy="341.5" r="2.6" fill="#FFFBF1" opacity="0.9"/>
+      <ellipse cx="182" cy="373" rx="13" ry="8" fill="#F28C8C" opacity="0.45"/>
+      <ellipse cx="318" cy="373" rx="13" ry="8" fill="#F28C8C" opacity="0.45"/>
+    </g>
+    <path d="M235 362 L265 362 L250 384 Z" fill="#F08A3C"/>
+    <path d="M240 372 L260 372" stroke-width="4"/>
+    <ellipse cx="128" cy="500" rx="20" ry="48" transform="rotate(18 128 500)" fill="#F2C14E"/>
+    <ellipse cx="372" cy="500" rx="20" ry="48" transform="rotate(-18 372 500)" fill="#F2C14E"/>
+    <!--DIFF-->
+
+  </g>
+</svg>

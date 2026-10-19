@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="662" rx="175" ry="13" fill="#3A2E2A" opacity="0.13"/>
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M110 330 C110 300 140 290 165 290 L335 290 C360 290 390 300 390 330 C440 420 410 600 330 640 C290 655 210 655 170 640 C90 600 60 420 110 330 Z" fill="#DCE1E3" fill-opacity="0.45" stroke="none"/><path d="M92 500 C95 585 150 635 190 640 L310 640 C350 635 405 585 408 500 Z" fill="#4F86C6" fill-opacity="0.5" stroke="none"/><path d="M120 625 C150 640 350 640 380 625 C370 600 130 600 120 625 Z" fill="#E8A33A" stroke="none"/><path d="M170 600 C150 560 190 540 170 500 M335 600 C355 565 320 540 340 505" stroke="#6CBF84" stroke-width="12"/><g transform="translate(330,545) scale(-1,1)"><path d="M-10 0 L-48 -26 L-48 26 Z" fill="#E5533D" stroke-width="6"/><ellipse cx="22" cy="0" rx="42" ry="28" fill="#F08A3C" stroke-width="6"/><circle cx="36" cy="-6" r="6" fill="#3A2E2A" stroke="none"/></g><!-- DIFF: fish moved --><path d="M110 330 C110 300 140 290 165 290 L335 290 C360 290 390 300 390 330 C440 420 410 600 330 640 C290 655 210 655 170 640 C90 600 60 420 110 330 Z"/><path d="M95 400 C80 450 85 520 105 570" stroke="#FFFBF1" stroke-width="14" opacity="0.8"/><ellipse cx="250" cy="290" rx="140" ry="12" fill="#FFFBF1" fill-opacity="0.5" stroke-width="6"/><circle cx="250" cy="420" r="0"/>
+  </g>
+</svg>

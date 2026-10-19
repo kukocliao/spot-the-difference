@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="fslab"><rect x="90" y="560" width="320" height="90" rx="16"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="654" rx="190" ry="13" fill="#3A2E2A" opacity="0.13"/>
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<rect x="90" y="560" width="320" height="90" rx="16" fill="#DCE1E3" stroke="none"/>
+<rect x="80" y="610" width="340" height="50" fill="#3A2E2A" opacity="0.09" stroke="none" clip-path="url(#fslab)"/>
+<rect x="90" y="560" width="320" height="90" rx="16"/>
+<path d="M250 570 V330 Q250 285 295 285 H360 V345" stroke-width="74"/>
+<path d="M250 570 V330 Q250 285 295 285 H360 V345" stroke="#DCE1E3" stroke-width="60"/>
+<rect x="326" y="338" width="68" height="22" rx="8" fill="#DCE1E3"/>
+<rect x="112" y="402" width="106" height="36" rx="16" fill="#E5533D"/>
+<circle cx="112" cy="420" r="26" fill="#E5533D"/>
+<path d="M226 290 C226 275 240 262 262 262" stroke="#FFFBF1" stroke-width="10" opacity="0.8"/>
+<path d="M112 408 H200" stroke="#FFFBF1" stroke-width="8" opacity="0.8"/>
+<!-- DIFF: water stream added -->
+<rect x="337" y="362" width="46" height="196" rx="18" fill="#4F86C6"/><path d="M351 385 V530" stroke="#FFFBF1" stroke-width="7" opacity="0.7"/>
+  </g>
+</svg>

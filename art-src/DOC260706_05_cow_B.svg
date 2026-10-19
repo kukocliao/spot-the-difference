@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="bodyclip"><rect x="135" y="270" width="230" height="340" rx="90"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="654" rx="135" ry="13" fill="#3A2E2A" opacity="0.13"/>
+
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- tail -->
+    <path d="M360 520 C400 520 420 500 418 450" />
+    <ellipse cx="418" cy="436" rx="13" ry="22" fill="#3A2E2A" stroke="none"/>
+    <!-- ears -->
+    <ellipse cx="108" cy="330" rx="40" ry="20" transform="rotate(-22 108 330)" fill="#C9A274"/>
+    <ellipse cx="392" cy="330" rx="40" ry="20" transform="rotate(22 392 330)" fill="#C9A274"/>
+    <!-- horns -->
+    <path d="M172 290 C164 260 168 238 180 222 C196 240 204 262 204 290 Z" fill="#F2C14E"/>
+    <path d="M328 290 C336 260 332 238 320 222 C304 240 296 262 296 290 Z" fill="#F2C14E"/>
+    <!-- legs -->
+    <path d="M200 606 L200 644"/><path d="M300 606 L300 644"/>
+    <ellipse cx="206" cy="646" rx="12" ry="6" fill="#3A2E2A" stroke="none"/>
+    <ellipse cx="306" cy="646" rx="12" ry="6" fill="#3A2E2A" stroke="none"/>
+    <!-- body -->
+    <rect x="135" y="270" width="230" height="340" rx="90" fill="#F3DDA6" stroke="none"/>
+    <g clip-path="url(#bodyclip)" stroke="none">
+      <path d="M325 250 C380 245 395 300 385 335 C365 345 340 330 330 300 C322 280 316 262 325 250 Z" fill="#C9A274"/>
+      <path d="M120 495 C150 465 200 478 215 520 C222 570 192 604 120 604 Z" fill="#C9A274"/>
+      <rect x="120" y="528" width="260" height="90" fill="#3A2E2A" opacity="0.09"/>
+    </g>
+    <rect x="135" y="270" width="230" height="340" rx="90"/>
+    <!-- highlight -->
+    <path d="M152 382 Q152 287 241 287" stroke="#FFFBF1" stroke-width="7" opacity="0.8"/>
+    <!-- muzzle -->
+    <ellipse cx="250" cy="452" rx="76" ry="50" fill="#F28C8C"/>
+    <ellipse cx="224" cy="452" rx="7" ry="10" fill="#3A2E2A" stroke="none"/>
+    <ellipse cx="276" cy="452" rx="7" ry="10" fill="#3A2E2A" stroke="none"/>
+    <!-- face -->
+    <g stroke="none">
+      <ellipse cx="206" cy="350" rx="8.5" ry="9.5" fill="#3A2E2A"/><circle cx="203" cy="346.5" r="2.6" fill="#FFFBF1" opacity="0.9"/>
+      <ellipse cx="294" cy="350" rx="8.5" ry="9.5" fill="#3A2E2A"/><circle cx="291" cy="346.5" r="2.6" fill="#FFFBF1" opacity="0.9"/>
+      <ellipse cx="182" cy="378" rx="13" ry="8" fill="#F28C8C" opacity="0.45"/>
+      <ellipse cx="318" cy="378" rx="13" ry="8" fill="#F28C8C" opacity="0.45"/>
+    </g>
+    <path d="M238 382 Q250 392 262 382" stroke-width="5"/>
+    <!-- arms -->
+    <path d="M138 470 Q108 490 112 540"/><circle cx="112" cy="544" r="9" fill="#F3DDA6"/>
+    <path d="M362 470 Q392 490 388 540"/><circle cx="388" cy="544" r="9" fill="#F3DDA6"/>
+    <!-- DIFF: red bow on head -->
+    <g transform="translate(250 262) scale(1.35) translate(-250 -264)">
+    <path d="M246 264 C222 236 196 244 200 262 C204 282 226 284 246 268 Z" fill="#E5533D"/>
+    <path d="M254 264 C278 236 304 244 300 262 C296 282 274 284 254 268 Z" fill="#E5533D"/>
+    <circle cx="250" cy="266" r="10" fill="#E5533D"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="plclip"><ellipse cx="250" cy="510" rx="178" ry="122"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="650" rx="190" ry="13" fill="#3A2E2A" opacity="0.13"/>
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<ellipse cx="250" cy="528" rx="178" ry="122" fill="#DCE1E3"/>
+<ellipse cx="250" cy="510" rx="178" ry="122" fill="#FFFBF1"/>
+<ellipse cx="250" cy="514" rx="130" ry="86" fill="#DCE1E3" stroke-width="5"/>
+<path d="M92 490 C98 440 150 405 195 403" stroke="#FFFBF1" stroke-width="14" opacity="0.8"/>
+<g transform="translate(-22 -60) scale(1.15)"><path d="M160 520 C150 495 190 480 215 490 C240 478 280 492 270 520 C285 548 235 560 205 552 C175 556 150 545 160 520 Z" fill="#FFFBF1"/>
+<circle cx="222" cy="518" r="21" fill="#F2C14E"/>
+<circle cx="215" cy="511" r="5" fill="#FFFBF1" stroke="none" opacity="0.8"/></g>
+<circle cx="285" cy="570" r="12" fill="#6CBF84" stroke-width="5"/><circle cx="313" cy="585" r="12" fill="#6CBF84" stroke-width="5"/><circle cx="262" cy="595" r="12" fill="#6CBF84" stroke-width="5"/>
+<!-- DIFF: tomato removed -->
+  </g>
+</svg>

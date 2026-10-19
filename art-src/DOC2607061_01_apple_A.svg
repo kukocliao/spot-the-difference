@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="appleclip"><path id="applepath" d="M250 385 C210 340 112 345 92 450 C72 560 150 665 218 655 C238 652 246 646 250 646 C254 646 262 652 282 655 C350 665 428 560 408 450 C388 345 290 340 250 385 Z"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="662" rx="150" ry="13" fill="#3A2E2A" opacity="0.13"/>
+
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- stem -->
+    <path d="M241 392 C240 350 246 318 262 290 L284 298 C270 322 266 352 262 392 Z" fill="#C9A274"/>
+    <!-- apple body -->
+    <path d="M250 385 C210 340 112 345 92 450 C72 560 150 665 218 655 C238 652 246 646 250 646 C254 646 262 652 282 655 C350 665 428 560 408 450 C388 345 290 340 250 385 Z" fill="#E5533D" stroke="none"/>
+    <rect x="60" y="570" width="400" height="110" fill="#3A2E2A" opacity="0.09" stroke="none" clip-path="url(#appleclip)"/>
+    <path d="M250 385 C210 340 112 345 92 450 C72 560 150 665 218 655 C238 652 246 646 250 646 C254 646 262 652 282 655 C350 665 428 560 408 450 C388 345 290 340 250 385 Z"/>
+    <!-- highlight -->
+    <path d="M132 470 C128 430 145 400 178 388" stroke="#FFFBF1" stroke-width="14" opacity="0.8"/>
+    <!--DIFF-->
+  </g>
+</svg>

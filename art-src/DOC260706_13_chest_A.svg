@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="cc"><rect x="80" y="430" width="340" height="220" rx="16"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="662" rx="200" ry="13" fill="#3A2E2A" opacity="0.13"/>
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<rect x="80" y="430" width="340" height="220" rx="16" fill="#C9A274"/><rect x="80" y="585" width="340" height="65" fill="#3A2E2A" opacity="0.09" stroke="none" clip-path="url(#cc)"/><rect x="80" y="430" width="340" height="220" rx="16"/><path d="M150 432 L150 650 M350 432 L350 650" stroke-width="26"/><path d="M150 432 L150 650 M350 432 L350 650" stroke="#E8A33A" stroke-width="12"/><path d="M80 440 L80 420 C80 300 420 300 420 420 L420 440 Z" fill="#F08A3C"/><path d="M150 342 L150 440 M350 342 L350 440" stroke-width="26"/><path d="M150 342 L150 440 M350 342 L350 440" stroke="#E8A33A" stroke-width="12"/><path d="M80 440 L80 420 C80 300 420 300 420 420 L420 440 Z"/><path d="M105 400 C108 360 140 335 180 325" stroke="#FFFBF1" stroke-width="14" opacity="0.8"/><rect x="222" y="410" width="56" height="62" rx="10" fill="#F2C14E"/><circle cx="250" cy="436" r="7" fill="#3A2E2A" stroke="none"/><path d="M250 438 L250 454" stroke-width="5"/><!--DIFF-->
+  </g>
+</svg>

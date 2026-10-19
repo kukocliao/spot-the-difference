@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="bodyclip"><rect x="135" y="270" width="230" height="340" rx="90"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="654" rx="135" ry="13" fill="#3A2E2A" opacity="0.13"/>
+
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    
+    <path d="M140 470 Q96 450 78 410" stroke-width="7" stroke="#3A2E2A"/>
+    <path d="M200 606 L200 644"/><path d="M300 606 L300 644"/>
+    <ellipse cx="206" cy="646" rx="12" ry="6" fill="#3A2E2A" stroke="none"/>
+    <ellipse cx="306" cy="646" rx="12" ry="6" fill="#3A2E2A" stroke="none"/>
+    <rect x="135" y="270" width="230" height="340" rx="90" fill="#DCE1E3" stroke="none"/>
+    <g clip-path="url(#bodyclip)" stroke="none">
+      <rect x="120" y="528" width="260" height="90" fill="#3A2E2A" opacity="0.09"/>
+    </g>
+    <rect x="135" y="270" width="230" height="340" rx="90"/>
+    <path d="M152 382 Q152 287 241 287" stroke="#FFFBF1" stroke-width="7" opacity="0.8"/>
+    <path d="M150 300 C150 214 350 214 350 300 Z" fill="#4F86C6"/>
+    <rect x="146" y="282" width="208" height="30" rx="15" fill="#FFFBF1"/>
+    <path d="M200 252 Q250 232 300 252" stroke="#FFFBF1" stroke-width="5" opacity="0.6"/>
+    <circle cx="250" cy="218" r="17" fill="#E5533D"/><path d="M138 420 Q250 450 362 420 L362 458 Q250 488 138 458 Z" fill="#E5533D"/>
+    <path d="M300 450 L336 446 L350 540 L308 548 Z" fill="#E5533D"/>
+    <path d="M308 520 L346 514" stroke="#FFFBF1" stroke-width="5" opacity="0.7"/><circle cx="236" cy="520" r="8" fill="#3A2E2A" stroke="none"/><circle cx="236" cy="568" r="8" fill="#3A2E2A" stroke="none"/>
+    <g stroke="none">
+      <ellipse cx="206" cy="350" rx="8.5" ry="9.5" fill="#3A2E2A"/><circle cx="203" cy="346.5" r="2.6" fill="#FFFBF1" opacity="0.9"/>
+      <ellipse cx="294" cy="350" rx="8.5" ry="9.5" fill="#3A2E2A"/><circle cx="291" cy="346.5" r="2.6" fill="#FFFBF1" opacity="0.9"/>
+      <ellipse cx="182" cy="378" rx="13" ry="8" fill="#F28C8C" opacity="0.45"/>
+      <ellipse cx="318" cy="378" rx="13" ry="8" fill="#F28C8C" opacity="0.45"/>
+    </g>
+    <path d="M222 402 Q238 412 254 402" stroke-width="5"/>
+    <path d="M362 470 Q404 450 422 410"/><circle cx="424" cy="404" r="9" fill="#DCE1E3"/><circle cx="76" cy="404" r="9" fill="#DCE1E3"/><path d="M236 354 L322 374 L236 388 Z" fill="#F08A3C"/>
+    <!--DIFF-->
+  </g>
+</svg>

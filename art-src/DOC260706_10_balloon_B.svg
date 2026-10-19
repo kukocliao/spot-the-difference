@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 800" width="500" height="800">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.16  0.9 0 0 0 -0.3"/>
+    </filter>
+    <clipPath id="bc"><path d="M250 190 C340 190 392 260 385 340 C378 420 310 475 262 492 L238 492 C190 475 122 420 115 340 C108 260 160 190 250 190 Z"/></clipPath>
+  </defs>
+  <rect width="500" height="800" fill="#FFFBF1"/>
+  <rect width="500" height="800" filter="url(#grain)" opacity="0.09"/>
+  <ellipse cx="250" cy="656" rx="60" ry="13" fill="#3A2E2A" opacity="0.13"/>
+  <g id="subject" filter="url(#wob)" stroke="#3A2E2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M250 505 C215 540 285 575 250 610 C235 628 245 640 250 650"/><path d="M250 190 C340 190 392 260 385 340 C378 420 310 475 262 492 L238 492 C190 475 122 420 115 340 C108 260 160 190 250 190 Z" fill="#E5533D" stroke="none"/><rect x="90" y="415" width="320" height="100" fill="#3A2E2A" opacity="0.09" stroke="none" clip-path="url(#bc)"/><path d="M250 190 C340 190 392 260 385 340 C378 420 310 475 262 492 L238 492 C190 475 122 420 115 340 C108 260 160 190 250 190 Z"/><path d="M232 490 L268 490 L282 512 L218 512 Z" fill="#E5533D"/><path d="M150 330 C148 280 175 238 218 222" stroke="#FFFBF1" stroke-width="14" opacity="0.8"/><!-- DIFF: blue bow on string --><path d="M250 572 L205 548 L205 596 Z M250 572 L295 548 L295 596 Z" fill="#4F86C6"/><circle cx="250" cy="572" r="11" fill="#4F86C6"/>
+  </g>
+</svg>
