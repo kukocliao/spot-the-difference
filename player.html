@@ -14,14 +14,14 @@
 
 <header class="bg-white/80 border-b border-stone-200 p-3 shadow-sm text-center">
     <h1 class="text-xl font-black text-[#2c2c2c] tracking-widest">🔍 找不同大挑戰！</h1>
-    <p id="my-status" class="text-xs text-[#8c8273] font-bold mt-0.5"></p>
+    <p id="my-status" class="text-xs text-[#8c8273] font-bold mt-0.5">連線中…</p>
 </header>
 
 <!-- 加入畫面 -->
 <div id="gate" class="flex-grow flex flex-col items-center justify-center gap-4 p-6">
     <p class="text-lg font-bold text-stone-600">輸入你的名字加入遊戲</p>
-    <input id="name-input" maxlength="10" placeholder="你的名字" class="border-2 border-stone-200 rounded-xl px-4 py-3 text-center text-lg font-bold w-64 focus:outline-none focus:border-[#8fa89b]">
-    <button id="join-btn" class="bg-[#8fa89b] hover:bg-[#7e978a] text-white font-black px-8 py-3 rounded-xl shadow-sm text-lg tracking-widest">加入遊戲</button>
+    <input id="name-input" maxlength="12" placeholder="你的名字" autocomplete="off" class="border-2 border-stone-200 rounded-xl px-4 py-3 text-center text-lg font-bold w-64 focus:outline-none focus:border-[#8fa89b]">
+    <button id="join-btn" disabled class="bg-[#8fa89b] hover:bg-[#7e978a] disabled:opacity-50 text-white font-black px-8 py-3 rounded-xl shadow-sm text-lg tracking-widest">加入遊戲</button>
 </div>
 
 <!-- 遊戲畫面 -->
@@ -51,7 +51,7 @@
         <p id="result-rank" class="text-sm text-stone-500 font-bold"></p>
     </div>
 
-    <!-- 即時排行榜（隨時可看，公布成績時也是同一份） -->
+    <!-- 即時排行榜 -->
     <div class="bg-white border border-stone-200 rounded-2xl shadow-sm p-4 max-w-xs w-full">
         <h2 class="font-black text-sm text-[#2c2c2c] mb-2 flex items-center gap-1.5">🏆 即時排行榜</h2>
         <div id="leaderboard" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto">
@@ -61,10 +61,11 @@
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="shared.js"></script>
-<script src="sync.js?v=2"></script>
+<script src="firebase-config.js?v=1"></script>
+<script src="shared.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 <script>
 const gateEl = document.getElementById('gate');
 const gameViewEl = document.getElementById('game-view');
@@ -83,171 +84,265 @@ const resultScoreEl = document.getElementById('result-score');
 const resultRankEl = document.getElementById('result-rank');
 const leaderboardEl = document.getElementById('leaderboard');
 
-let myName = localStorage.getItem('spot-diff-name') || '';
-nameInput.value = myName;
+nameInput.value = cleanName(localStorage.getItem('spot-diff-name') || '');
 
-let myScore = 0;
-let myStreak = 0;
+let myUid = null;
+let myProfile = null;
+let playersMap = {};
+let scoresMap = {};
+let currentState = { status: 'idle', round: null };
 let renderedRoundIndex = 0;
-let hasAnswered = false;
-let answeredRoundOnJoin = 0; // 重進時資料庫記錄的已作答關卡，避免同一關重複計分
+let swappedRoundIndex = 0;
+let myAns = null;
+let myAnsRef = null;
 let localTimer = null;
-let currentRound = null;
-let currentStatus = 'idle';
+let shownResultRound = 0;
+
+signIn()
+    .then((uid) => {
+        myUid = uid;
+        joinBtn.disabled = false;
+        myStatusEl.textContent = LOCAL_MODE ? '本機測試模式（同機分頁互通）' : '已連線，請輸入名字加入';
+        if (LOCAL_MODE) {
+            localBus.on('players', (p) => { playersMap = p || {}; onMyProfile(playersMap[myUid] || null); renderLeaderboard(); });
+            localBus.on('scores', (sc) => { scoresMap = sc || {}; updateMyScoreUI(); renderLeaderboard(); maybeShowResult(); });
+            localBus.on('state', (s) => { currentState = s || { status: 'idle', round: null }; handleStateChange(); });
+        } else {
+            room.child('players').on('value', (s) => {
+                playersMap = s.val() || {};
+                onMyProfile(playersMap[myUid] || null);
+                renderLeaderboard();
+            });
+            room.child('scores').on('value', (s) => {
+                scoresMap = s.val() || {};
+                updateMyScoreUI();
+                renderLeaderboard();
+                maybeShowResult();
+            });
+            room.child('state').on('value', (s) => {
+                currentState = s.val() || { status: 'idle', round: null };
+                handleStateChange();
+            });
+        }
+    })
+    .catch((e) => {
+        myStatusEl.textContent = '連線失敗：' + e.message;
+    });
 
 joinBtn.addEventListener('click', join);
 nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 
 function join() {
-    if (joinBtn.disabled) return; // 避免 Enter 與按鈕連按重複加入
-    const name = nameInput.value.trim();
-    if (!name) return alert('請輸入名字');
-    myName = name;
+    if (!myUid || joinBtn.disabled) return;
+    const name = cleanName(nameInput.value);
+    if (!name) {
+        nameInput.value = '';
+        nameInput.placeholder = '名字不能空白或只有符號';
+        return;
+    }
     localStorage.setItem('spot-diff-name', name);
     joinBtn.disabled = true;
-    readPlayer(myName).then((me) => {
-        if (me) { myScore = me.score || 0; myStreak = me.streak || 0; answeredRoundOnJoin = me.lastAnsweredRound || 0; }
-        else {
-            myScore = 0; myStreak = 0;
-            writePlayer(myName, { name: myName, score: 0, streak: 0, joinedAt: Date.now(), lastAnsweredRound: 0 });
-        }
-        enterGame();
-    }).catch(() => { joinBtn.disabled = false; alert('加入失敗：請檢查網路，名字也不能含 . # $ [ ] / 這些符號'); });
-}
-
-function enterGame() {
-
-    gateEl.classList.add('hidden');
-    gameViewEl.classList.remove('hidden');
-    myStatusEl.textContent = LOCAL_MODE
-        ? `${myName}・本機測試模式（同機分頁互通）`
-        : `${myName}・已連線`;
-
-    onRoom(handleRoomChange);
-    onPlayers((players) => {
-        const me = players[myName];
-        if (me) { myScore = me.score; myStreak = me.streak; myScoreEl.textContent = me.score; myStreakEl.textContent = me.streak; }
-        renderLeaderboard(players);
+    const writePromise = LOCAL_MODE
+        ? Promise.resolve(localBus.set('players', { ...localBus.get('players'), [myUid]: { name } }))
+        : room.child('players/' + myUid).set({ name });
+    writePromise.catch(() => {
+        joinBtn.disabled = false;
+        alert('加入失敗：請檢查網路連線後再試一次');
     });
 }
 
-function renderLeaderboard(players) {
-    const list = Object.values(players || {}).sort((a, b) => b.score - a.score);
+function onMyProfile(profile) {
+    myProfile = profile;
+    if (profile) {
+        gateEl.classList.add('hidden');
+        gameViewEl.classList.remove('hidden');
+        myStatusEl.textContent = LOCAL_MODE ? `${profile.name}・本機測試模式` : `${profile.name}・已連線`;
+        handleStateChange();
+    } else {
+        gateEl.classList.remove('hidden');
+        gameViewEl.classList.add('hidden');
+        joinBtn.disabled = !myUid;
+        myStatusEl.textContent = LOCAL_MODE ? '本機測試模式（請重新加入）' : '請輸入名字加入遊戲';
+    }
+}
+
+function watchMyAnswer(roundKey) {
+    if (myAnsRef && myAnsRef.parent.key !== roundKey) {
+        myAnsRef.off();
+        myAnsRef = null;
+        myAns = null;
+    }
+    if (!roundKey || !myUid) return;
+    if (LOCAL_MODE) {
+        myAns = localBus.get('answers')?.[roundKey]?.[myUid] || null;
+        return;
+    }
+    if (!myAnsRef) {
+        myAnsRef = room.child(`answers/${roundKey}/${myUid}`);
+        myAnsRef.on('value', (s) => {
+            if (s.val()) {
+                myAns = s.val();
+                markPickedCard();
+            }
+        });
+    }
+}
+
+function updateMyScoreUI() {
+    const me = scoresMap[myUid] || { score: 0, streak: 0 };
+    myScoreEl.textContent = me.score || 0;
+    myStreakEl.textContent = me.streak || 0;
+}
+
+function renderLeaderboard() {
+    const uids = Object.keys(playersMap || {});
+    const list = uids.map((uid) => ({
+        uid,
+        name: playersMap[uid]?.name || '（未命名）',
+        score: scoresMap[uid]?.score || 0,
+        streak: scoresMap[uid]?.streak || 0
+    })).sort((a, b) => b.score - a.score);
+
     if (list.length === 0) {
         leaderboardEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-3">尚無玩家加入</p>';
         return;
     }
     leaderboardEl.innerHTML = list.map((p, i) => `
-        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${p.name === myName ? 'border-[#8fa89b] bg-[#8fa89b]/10' : 'border-stone-200 bg-stone-50'}">
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${p.uid === myUid ? 'border-[#8fa89b] bg-[#8fa89b]/10' : 'border-stone-200 bg-stone-50'}">
             <span class="font-bold text-stone-700">${i + 1}. ${escapeHtml(p.name)}${p.streak >= 2 ? ' 🔥' : ''}</span>
             <span class="font-mono font-black text-[#7a9a83]">${String(p.score).padStart(4, '0')}</span>
         </div>
     `).join('');
 }
 
-function handleRoomChange(room) {
-    currentStatus = room.status;
-    const round = room.round;
+function handleStateChange() {
+    if (!myProfile) return;
+    const status = currentState.status || 'idle';
+    const round = currentState.round;
     if (!round) {
+        clearInterval(localTimer);
+        renderedRoundIndex = 0;
+        swappedRoundIndex = 0;
+        myAns = null;
+        shownResultRound = 0;
+        cardsContainer.innerHTML = '';
+        roundResultEl.classList.add('hidden');
         phaseBanner.textContent = '等待主控端開始遊戲…';
         return;
     }
+
     if (round.index !== renderedRoundIndex) {
-        // 新的一關開始，重置本輪狀態
         renderedRoundIndex = round.index;
-        hasAnswered = round.index === answeredRoundOnJoin;
-        answeredRoundOnJoin = 0; // 只套用在重進後看到的第一關，之後照常重置
-        currentRound = round;
+        swappedRoundIndex = 0;
+        myAns = null;
         roundResultEl.classList.add('hidden');
         cardsContainer.classList.remove('hidden');
         const cards = round.cardIds.map(cardById);
         renderCardGrid(cardsContainer, cards, { onPick: (idx) => onPick(idx) });
     }
-    currentRound = round;
+    watchMyAnswer(round.k || String(round.index));
 
     clearInterval(localTimer);
-    if (room.status === 'memorize') {
+    if (status === 'memorize') {
         phaseBanner.textContent = `記憶階段：記住這 ${round.cardIds.length} 張卡片！`;
         flipCardGrid(cardsContainer, false);
-        runLocalCountdown(round.phaseStartAt, round.memTime, () => {});
-    } else if (room.status === 'hide') {
+        runLocalCountdown(round.endsAt, round.memTime);
+    } else if (status === 'hide') {
         phaseBanner.textContent = '悄悄修改中... 請聚精會神！';
         flipCardGrid(cardsContainer, true);
         timerBar.style.width = '0%';
         timerText.textContent = '';
-    } else if (room.status === 'reveal') {
-        phaseBanner.textContent = '答題階段：點出被修改的卡片！';
+    } else if (status === 'reveal') {
+        phaseBanner.textContent = myAns ? '已送出作答，等待本關結算…' : '答題階段：點出被修改的卡片！';
         flipCardGrid(cardsContainer, false);
-        const cards = round.cardIds.map(cardById);
-        swapCardFront(cardsContainer, round.changedIndex, cards[round.changedIndex], 'B');
-        runLocalCountdown(round.phaseStartAt, round.guessTime, () => {
-            if (!hasAnswered) submitMiss('時間到！');
-        });
-    } else if (room.status === 'ended') {
-        clearInterval(localTimer);
+        if (typeof round.changedIndex === 'number' && swappedRoundIndex !== round.index) {
+            swappedRoundIndex = round.index;
+            const cards = round.cardIds.map(cardById);
+            swapCardFront(cardsContainer, round.changedIndex, cards[round.changedIndex], 'B');
+        }
+        markPickedCard();
+        runLocalCountdown(round.endsAt, round.guessTime);
+    } else if (status === 'ended') {
         phaseBanner.textContent = '本關結束，等待主控端開下一關…';
-        if (!hasAnswered) submitMiss('這輪沒來得及作答');
-    } else if (room.status === 'finished') {
-        clearInterval(localTimer);
-        if (!hasAnswered) submitMiss('這輪沒來得及作答');
+        timerBar.style.width = '0%';
+        timerText.textContent = '0.0 秒';
+        maybeShowResult();
+    } else if (status === 'finished') {
         phaseBanner.textContent = '🏆 遊戲結束！最終成績如下（見下方排行榜）';
         cardsContainer.classList.add('hidden');
+        maybeShowResult();
     }
 }
 
-function runLocalCountdown(phaseStartAt, duration, onExpire) {
+function runLocalCountdown(endsAt, duration) {
     function tick() {
-        const elapsed = (Date.now() - phaseStartAt) / 1000;
-        const left = Math.max(0, duration - elapsed);
+        const left = Math.max(0, (endsAt - serverNow()) / 1000);
         updateTimerBar(timerBar, timerText, left, duration);
-        if (left <= 0) { clearInterval(localTimer); onExpire(); }
+        if (left <= 0) clearInterval(localTimer);
     }
     tick();
     localTimer = setInterval(tick, 100);
 }
 
+function markPickedCard() {
+    if (!myAns || typeof myAns.card !== 'number') return;
+    const el = cardsContainer.querySelector(`[data-index="${myAns.card}"]`);
+    if (el) el.classList.add('ring-4', 'ring-[#8fa89b]', 'rounded-2xl');
+    if (currentState.status === 'reveal') {
+        phaseBanner.textContent = '已送出作答，等待本關結算…';
+    }
+}
+
 function onPick(idx) {
-    // 記憶／隱藏階段點卡片不算數，只有答題階段（reveal）才能作答
-    if (hasAnswered || !currentRound || currentStatus !== 'reveal') return;
-    hasAnswered = true;
-    const correct = idx === currentRound.changedIndex;
-    const el = cardsContainer.querySelector(`[data-index="${idx}"]`);
-    if (el) el.classList.add(correct ? 'flash-correct' : 'flash-incorrect');
-    playSound(correct ? 'correct' : 'incorrect');
+    const round = currentState.round;
+    if (myAns || !round || currentState.status !== 'reveal') return;
+    if (serverNow() > round.endsAt) {
+        phaseBanner.textContent = '時間已到，無法送出作答';
+        return;
+    }
+    myAns = { card: idx };
+    markPickedCard();
+    playSound('flip');
 
-    const elapsedMs = Date.now() - currentRound.phaseStartAt;
-    const remainingSec = Math.max(0, currentRound.guessTime - elapsedMs / 1000);
-    finishRound(correct, remainingSec, elapsedMs, correct ? '🎉 答對了！' : '❌ 猜錯了');
+    const roundKey = round.k || String(round.index);
+    const payload = { card: idx, at: serverTimestamp() };
+    const p = LOCAL_MODE
+        ? (() => {
+            const all = { ...(localBus.get('answers') || {}) };
+            all[roundKey] = { ...(all[roundKey] || {}), [myUid]: payload };
+            localBus.set('answers', all);
+            return Promise.resolve();
+        })()
+        : room.child(`answers/${roundKey}/${myUid}`).set(payload);
+
+    p.catch(() => {
+        myAns = null;
+        const el = cardsContainer.querySelector(`[data-index="${idx}"]`);
+        if (el) el.classList.remove('ring-4', 'ring-[#8fa89b]', 'rounded-2xl');
+        phaseBanner.textContent = '時間到了，這次沒有送出';
+    });
 }
 
-function submitMiss(title) {
-    hasAnswered = true;
-    playSound('incorrect');
-    finishRound(false, 0, Infinity, title);
-}
+function maybeShowResult() {
+    const round = currentState.round;
+    if (!round || (currentState.status !== 'ended' && currentState.status !== 'finished')) return;
+    const sc = scoresMap[myUid];
+    if (!sc || sc.lastRound !== round.index) return;
 
-function finishRound(correct, remainingSec, elapsedMs, title) {
-    const timeBonus = correct ? Math.round(remainingSec * 10) : 0;
-    const lightningBonus = correct && elapsedMs <= 2000 ? 30 : 0;
-    const streakBonus = correct ? myStreak * (myStreak >= 2 ? 30 : 15) : 0;
-    const roundScore = correct ? 100 + timeBonus + lightningBonus + streakBonus : 0;
-
-    myScore += roundScore;
-    myStreak = correct ? myStreak + 1 : 0;
-    writePlayer(myName, { name: myName, score: myScore, streak: myStreak, joinedAt: Date.now(), lastAnsweredRound: currentRound.index });
-    myScoreEl.textContent = myScore;
-    myStreakEl.textContent = myStreak;
-
-    resultTitleEl.textContent = title;
-    resultScoreEl.textContent = correct ? `+${roundScore} 分` : '+0 分';
+    if (shownResultRound !== round.index) {
+        shownResultRound = round.index;
+        playSound(sc.lastCorrect ? 'correct' : 'incorrect');
+        if (typeof round.changedIndex === 'number') {
+            const correctEl = cardsContainer.querySelector(`[data-index="${round.changedIndex}"]`);
+            if (correctEl) correctEl.classList.add('flash-correct');
+        }
+    }
+    resultTitleEl.textContent = sc.lastCorrect ? '🎉 ' + (sc.lastReason || '答對了！') : '❌ ' + (sc.lastReason || '未答對');
+    resultScoreEl.textContent = `+${sc.lastGain || 0} 分`;
+    const ranked = Object.keys(playersMap || {}).sort((a, b) => (scoresMap[b]?.score || 0) - (scoresMap[a]?.score || 0));
+    const idx = ranked.indexOf(myUid);
+    resultRankEl.textContent = idx >= 0 ? `目前排名：第 ${idx + 1} 名（共 ${ranked.length} 人）` : '';
     roundResultEl.classList.remove('hidden');
-    updateRank();
-}
-
-function updateRank() {
-    const all = Object.values(playersState || {}).sort((a, b) => b.score - a.score);
-    const myIdx = all.findIndex((p) => p.name === myName);
-    if (myIdx >= 0) resultRankEl.textContent = `目前排名：第 ${myIdx + 1} 名（共 ${all.length} 人）`;
 }
 </script>
 </body>
